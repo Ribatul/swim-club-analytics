@@ -1,121 +1,55 @@
-# Swim Club Analytics — Scarborough Summer Swimming Series
+# Swim Club Analytics
 
-**Power BI v1 · Season Overview complete (1 of 4 pages)**
+I built a database and an interactive report for the Scarborough Summer Swimming Series to help club organisers check race entries, track lane use and compare swimmer results. The project covers 85 swimmers across six divisions and 120 races over four weeks in February 2024. Swimmer and coach names are fictional.
 
-[**Download the Power BI report (.pbix)**](https://github.com/Ribatul/swim-club-analytics/raw/refs/heads/main/power-bi/Swim-Club-Analytics-v1.pbix) · [Open and refresh](docs/powerbi-setup.md)
+## Why the records needed checking
 
-Across four February 2024 meets, 85 swimmers competed in six divisions. Club organisers can filter the report by week, division and event to compare participation, review lane use and see who earned the most points. This portfolio project uses fictional swimmer and coach names.
+The spreadsheet listed event registrations, lane assignments and race results separately. A swimmer could register for an event, receive a lane and still miss the start. Counting any one of those records as a completed swim would give organisers the wrong participation figures.
 
-[![Power BI Season Overview showing division standings, weekly entries and the swimmer leaderboard](power-bi/season-overview.png)](power-bi/season-overview.png)
+I also found the same swimmer listed in two lanes of the same backstroke race in each of the four weeks. I corrected the duplicate assignments and kept the empty lanes in the database so the club could still measure how much capacity it used.
 
-Division **13F** led with **692 points**, 21 ahead of **15M**. Robinson Clark topped the individual standings with 75 points, one ahead of Katy Jones.
+## How I built it
 
-Each meet had 193 entries. Across the season, organisers assigned **772 of 960 lane slots (80.42%)**. Of those entries, 758 finished, five did not start and nine either did not finish or were disqualified.
+1. **Prepared the data.** I used Python to standardise swimmer IDs and remove duplicate entries from the spreadsheet export.
+2. **Designed the database.** I linked swimmers, events, races and results across 14 SQLite tables. I added rules to prevent two swimmers sharing a lane or one swimmer occupying two lanes in the same race.
+3. **Analysed the season.** I used SQL to match registrations to lane assignments, calculate standings and compare weekly results. I documented the queries and their results in a Jupyter notebook.
+4. **Built the report.** I exported six tables from SQLite, loaded them through Power Query and wrote DAX measures for entries, finishes, points and lane use. I checked the report totals against the SQL results.
 
-[Power BI setup and checks](docs/powerbi-setup.md) · [DAX measures](power-bi/Measures.dax) · [SQL notebook](notebooks/analytics_showcase.ipynb)
+## What I found
 
-### Report progress
-
-| Page | Status |
+| Question | Finding |
 |---|---|
-| Season Overview | Complete · v1 editable report and preview available |
-| Swimmer Performance | Planned |
-| Coach & Division Analysis | Planned |
-| Nomination & Data Quality Audit | Planned |
+| How much race capacity did the club use? | Organisers assigned 772 of 960 lane slots (80.42%), leaving 188 available. |
+| How many entries led to a finish? | 758 of 772. Five entries were marked “did not start”. Nine were disqualifications or incomplete swims. |
+| Did registrations match lane assignments? | Of 149 recorded registrations, 136 matched an assignment and 13 had no lane. A further 636 assignments had no matching registration. |
+| Which division led the standings? | The 13-year-old girls’ division (13F) earned 692 points, 21 ahead of the 15-year-old boys’ division (15M). |
 
-## What this project demonstrates
+The registration gap is the first issue I’d investigate with the club. I’d check how officials recorded late entries and whether the spreadsheet included every registration before using it to plan the next meet.
 
-- **Data modelling** — 14-entity relational schema with referential integrity, CHECK constraints, and uniqueness rules that catch real data-entry errors.
-- **Data engineering** — CSV extraction from a formula-heavy spreadsheet, silent cleaning fixes with full audit trail, idempotent one-command build.
-- **Analytical SQL** — window functions (`LAG`, `DENSE_RANK`, `ROW_NUMBER`, running aggregates), CTE chains, anti-join gap analysis, and a reusable view layer that powers BI tools cleanly.
-- **Power BI** — shared dimensions filter race results and nomination records. Season Overview uses DAX to calculate participation, lane assignment and standings.
+## Season Overview in Power BI
 
----
+The first report page is complete. Select a week, division or event to see how participation, lane use and the swimmer leaderboard change.
 
-## Quick start
+[![Season Overview with lane use, division points, weekly participation and swimmer results](power-bi/season-overview.png)](power-bi/season-overview.png)
 
-Requires Python 3.9+ and the `openpyxl` package for the extraction step (the load step uses only Python's standard library).
+[Download the editable Power BI report (.pbix)](https://github.com/Ribatul/swim-club-analytics/raw/refs/heads/main/power-bi/Swim-Club-Analytics-v1.pbix) · [Open and refresh the report](docs/powerbi-setup.md)
+
+Three further pages are planned for individual swimmer performance, coach and division comparisons, and registration checks.
+
+## Explore the analysis
+
+[SQL notebook with results](notebooks/analytics_showcase.ipynb) · [Database design and data quality decisions](docs/design-notes.md) · [SQL queries](sql/20_analytics.sql) · [DAX measures](power-bi/Measures.dax)
+
+<details>
+<summary>Rebuild the database and reporting tables</summary>
+
+The cleaned CSV files are included. From the repository root, run these commands with Python 3.9 or later.
 
 ```bash
-# 1. Install the extractor's one dependency
-pip install openpyxl
-
-# 2. Re-extract CSVs from the source spreadsheet (optional — CSVs are committed)
-python scripts/extract_from_xlsx.py path/to/source.xlsx data/
-
-# 3. Build the SQLite database
 python scripts/load_data.py
-
-# Result: swim_club.db (~430 KB)
+python power-bi/export_powerbi.py swim_club.db power-bi/tables
 ```
 
-To inspect the database, use [DB Browser for SQLite](https://sqlitebrowser.org/) or any SQLite client.
+The first command builds `swim_club.db`. The second refreshes the six CSV files used by Power BI. See the [schema](sql/01_schema.sql), [validation checks](sql/03_validation.sql) and [reporting views](sql/10_views.sql) for the underlying logic.
 
----
-
-## Repository layout
-
-```
-swim-club-analytics/
-├── data/                               # Clean CSVs, one per entity
-├── sql/
-│   ├── 01_schema.sql                   # DDL — 14 tables with constraints
-│   ├── 02_indexes.sql                  # Analytical-workload indexes
-│   ├── 03_validation.sql               # Row counts + integrity checks
-│   ├── 10_views.sql                    # 6 reusable views (dashboard layer)
-│   └── 20_analytics.sql                # 12 advanced analytical queries
-├── notebooks/
-│   └── analytics_showcase.ipynb        # Narrated SQL walkthrough (renders on GitHub)
-├── scripts/
-│   ├── extract_from_xlsx.py            # Source → clean CSVs
-│   └── load_data.py                    # CSVs → SQLite database
-├── power-bi/                           # Screenshot, exporter, CSVs, Power Query and DAX
-├── docs/
-│   ├── design-notes.md                 # Schema decisions and data quality findings
-│   ├── powerbi-setup.md                # Power BI v1 build and validation
-│   └── erd-guide.md                    # Notes on the ERD
-├── swim_club.db                        # Built database (after load)
-└── README.md
-```
-
----
-
-## The SQL showcase
-
-The best entry point is `notebooks/analytics_showcase.ipynb` — GitHub renders it inline so anyone can read the queries alongside their results without installing Jupyter. It covers:
-
-- **Four business questions** explored in SQL (coach effectiveness, division leaderboards, swimmer trending, nomination-vs-actual)
-- **Window function techniques**: `LAG`, `DENSE_RANK`, `ROW_NUMBER`, running aggregates with `ROWS BETWEEN UNBOUNDED PRECEDING`
-- **CTE chains** to replace deeply-nested subqueries
-- **Anti-join gap analysis** for the nomination data-quality finding
-
----
-
-## Dataset at a glance
-
-| Entity                         | Rows | Notes                                              |
-|--------------------------------|-----:|----------------------------------------------------|
-| Official                       |   13 |                                                    |
-| Coach                          |    6 |                                                    |
-| RoleType                       |    3 | Starter, Scrutineer, Results Official              |
-| RacemeetInstance               |    4 | Weekly meets across Feb 2024                       |
-| EventType                      |    5 | Freestyle, breaststroke, butterfly, backstroke, medley |
-| LaneType                       |    8 | Lanes 1–8                                          |
-| ResultType                     |   11 | 1st–8th place + DNS/DNF/DSQ                        |
-| Division                       |    6 | Age 13/14/15 × Male/Female                         |
-| Swimmer                        |   85 |                                                    |
-| RacemeetEventInstance          |   20 | 5 events × 4 weeks                                 |
-| RaceInstance                   |  120 | 30 races × 4 weeks                                 |
-| RaceLaneInstance               |  960 | One row per lane per race                          |
-| OfficialRacemeetRoleInstance   |   28 | Officials' weekly role assignments                 |
-| NominationInstance             |  149 | Pre-race event sign-ups                            |
-
----
-
-## Nomination reconciliation
-
-Of 149 recorded swimmer and meet-event nominations, 136 matched a lane assignment and 13 had no assignment. A further 636 assigned pairs had no matching nomination. Late entries and gaps in record keeping are possible explanations. The records alone cannot establish the cause.
-
-## Tech stack
-
-SQLite · Python · Jupyter · Power Query · DAX · Power BI Desktop
+</details>
