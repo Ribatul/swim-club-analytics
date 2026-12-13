@@ -2,6 +2,8 @@
 
 **Power BI v1 · Season Overview complete (1 of 4 pages)**
 
+[**Download the Power BI report (.pbix)**](https://github.com/Ribatul/swim-club-analytics/raw/refs/heads/main/power-bi/Swim-Club-Analytics-v1.pbix) · [Open and refresh](docs/powerbi-setup.md)
+
 Across four February 2024 meets, 85 swimmers competed in six divisions. Club organisers can filter the report by week, division and event to compare participation, review lane use and see who earned the most points. This portfolio project uses fictional swimmer and coach names.
 
 [![Power BI Season Overview showing division standings, weekly entries and the swimmer leaderboard](power-bi/season-overview.png)](power-bi/season-overview.png)
@@ -16,7 +18,7 @@ Each meet had 193 entries. Across the season, organisers assigned **772 of 960 l
 
 | Page | Status |
 |---|---|
-| Season Overview | Complete · v1 screenshot and build files available |
+| Season Overview | Complete · v1 editable report and preview available |
 | Swimmer Performance | Planned |
 | Coach & Division Analysis | Planned |
 | Nomination & Data Quality Audit | Planned |

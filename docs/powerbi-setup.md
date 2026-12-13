@@ -2,6 +2,12 @@
 
 The reporting package extends the existing Google Sheets and Oracle APEX project through its checked-in CSVs, Python loader, SQLite views and Jupyter notebook. The source is [Ribatul/swim-club-analytics at 77fe272](https://github.com/Ribatul/swim-club-analytics/tree/77fe272b9c374626ed72fec1e8a139dc2351cb23). The original workbook and live APEX environment were outside the available snapshot. The checked-in CSVs already contain the documented extraction fixes for ID padding, duplicate nominations and duplicate lane assignments.
 
+## Open the saved report
+
+Open [Swim-Club-Analytics-v1.pbix](../power-bi/Swim-Club-Analytics-v1.pbix) in Power BI Desktop to explore the imported data. Select **Total Points** in the leaderboard until the highest score appears first.
+
+To refresh, download the repository and extract it. In **Home → Transform data → Edit parameters**, set `DataFolder` to the full local path of `power-bi/tables`. Apply changes and refresh. The assembly instructions below are for rebuilding the report from scratch.
+
 ## Semantic model
 
 | Table | Grain and unique key | Rows | SQLite source |
@@ -33,7 +39,7 @@ The model includes four meets from 3–23 February 2024. `meet_date` is the even
 3. Open `Power-Query.txt`. Use **New Source → Blank Query → Advanced Editor** to create the `LoadCsv` function from its block. Create the six table queries the same way, using the exact names in the file. Right-click the six queries and verify **Enable load** is selected. The function and parameter serve as import helpers. Select **Close & Apply**.
 4. In **Modeling → Manage relationships → New**, create the eight links listed above. In Model view, hide fact join keys and raw numeric fields from report view once the measures are added. Keep the fact audit status visible. Set DimMeet[competition_week] to **Don't summarize**. Use DimMeet[meet_date] directly whenever selecting the date field, instead of the date hierarchy.
 5. Create each measure from [Measures.dax](../power-bi/Measures.dax) separately under FactLane. Format Lane Assignment Rate as a percentage with two decimals.
-6. Recreate [Season Overview](../power-bi/season-overview.png) using the fields below. The repository provides a static preview and source files for rebuilding the page in Power BI Desktop.
+6. Recreate [Season Overview](../power-bi/season-overview.png) using the fields below. 
 
 | Visual | Fields |
 |---|---|
