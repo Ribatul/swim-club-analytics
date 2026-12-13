@@ -1,0 +1,6 @@
+﻿event_id,event_name,stroke,distance_m
+ev01,50m freestyle,freestyle,50
+ev02,50m breaststroke,breaststroke,50
+ev03,50m butterfly,butterfly,50
+ev04,50m backstroke,backstroke,50
+ev05,4 x 50m individual medley,medley,200

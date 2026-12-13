@@ -1,0 +1,21 @@
+// Create each measure separately under FactLane.
+Lane Slots =
+IF ( NOT ISFILTERED ( DimSwimmer ), COUNTROWS ( FactLane ) )
+
+Entries =
+COALESCE ( CALCULATE ( COUNTROWS ( FactLane ), KEEPFILTERS ( FactLane[lane_status] = "Assigned" ) ), 0 )
+
+Lane Assignment Rate =
+DIVIDE ( [Entries], [Lane Slots] )
+
+Finishes =
+COALESCE ( SUM ( FactLane[is_finished] ), 0 )
+
+Total Points =
+COALESCE ( SUM ( FactLane[points] ), 0 )
+
+Wins =
+COALESCE ( CALCULATE ( COUNTROWS ( FactLane ), KEEPFILTERS ( FactLane[result] = "1st" ) ), 0 )
+
+Entered Swimmers =
+COALESCE ( DISTINCTCOUNTNOBLANK ( FactLane[swimmer_id] ), 0 )

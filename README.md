@@ -1,28 +1,32 @@
 # Swim Club Analytics — Scarborough Summer Swimming Series
 
-End-to-end SQL analytics project built on a relational database for a junior swim club. Captures four weeks of competition across six divisions, 85 swimmers, and 960 race-lane results, then layers a reusable view layer, advanced analytical queries, and a Power BI dashboard on top.
+**Power BI v1 · Season Overview complete (1 of 4 pages)**
 
-This project demonstrates relational data modelling, production-style data engineering, and analytical SQL applied to a real-world operational dataset.
+Across four February 2024 meets, 85 swimmers competed in six divisions. Club organisers can filter the report by week, division and event to compare participation, review lane use and see who earned the most points. This portfolio project uses fictional swimmer and coach names.
 
----
+[![Power BI Season Overview showing division standings, weekly entries and the swimmer leaderboard](power-bi/season-overview.png)](power-bi/season-overview.png)
 
-## Status
+Division **13F** led with **692 points**, 21 ahead of **15M**. Robinson Clark topped the individual standings with 75 points, one ahead of Katy Jones.
 
-| Phase | Scope                                                       | Status       |
-|-------|-------------------------------------------------------------|--------------|
-| 1     | Schema design · data extraction · one-command build         | ✅ Complete  |
-| 2     | Reusable view layer · 12 advanced queries · notebook        | ✅ Complete  |
-| 3     | Power BI dashboard (4 pages, direct SQLite ODBC connection) | 🔜 Next      |
-| 4     | Polished docs and project write-up                          | 🔜 Planned   |
+Each meet had 193 entries. Across the season, organisers assigned **772 of 960 lane slots (80.42%)**. Of those entries, 758 finished, five did not start and nine either did not finish or were disqualified.
 
----
+[Power BI setup and checks](docs/powerbi-setup.md) · [DAX measures](power-bi/Measures.dax) · [SQL notebook](notebooks/analytics_showcase.ipynb)
+
+### Report progress
+
+| Page | Status |
+|---|---|
+| Season Overview | Complete · v1 screenshot and build files available |
+| Swimmer Performance | Planned |
+| Coach & Division Analysis | Planned |
+| Nomination & Data Quality Audit | Planned |
 
 ## What this project demonstrates
 
 - **Data modelling** — 14-entity relational schema with referential integrity, CHECK constraints, and uniqueness rules that catch real data-entry errors.
 - **Data engineering** — CSV extraction from a formula-heavy spreadsheet, silent cleaning fixes with full audit trail, idempotent one-command build.
 - **Analytical SQL** — window functions (`LAG`, `DENSE_RANK`, `ROW_NUMBER`, running aggregates), CTE chains, anti-join gap analysis, and a reusable view layer that powers BI tools cleanly.
-- **BI delivery** (Phase 3) — Power BI dashboard answering four business questions coaches, officials, and parents would actually ask.
+- **Power BI** — shared dimensions filter race results and nomination records. Season Overview uses DAX to calculate participation, lane assignment and standings.
 
 ---
 
@@ -63,9 +67,10 @@ swim-club-analytics/
 ├── scripts/
 │   ├── extract_from_xlsx.py            # Source → clean CSVs
 │   └── load_data.py                    # CSVs → SQLite database
+├── power-bi/                           # Screenshot, exporter, CSVs, Power Query and DAX
 ├── docs/
 │   ├── design-notes.md                 # Schema decisions and data quality findings
-│   ├── powerbi-setup.md                # Direct SQLite → Power BI via ODBC
+│   ├── powerbi-setup.md                # Power BI v1 build and validation
 │   └── erd-guide.md                    # Notes on the ERD
 ├── swim_club.db                        # Built database (after load)
 └── README.md
@@ -77,7 +82,7 @@ swim-club-analytics/
 
 The best entry point is `notebooks/analytics_showcase.ipynb` — GitHub renders it inline so anyone can read the queries alongside their results without installing Jupyter. It covers:
 
-- **Four business questions** answered by the dashboard (coach effectiveness, division leaderboards, swimmer trending, nomination-vs-actual)
+- **Four business questions** explored in SQL (coach effectiveness, division leaderboards, swimmer trending, nomination-vs-actual)
 - **Window function techniques**: `LAG`, `DENSE_RANK`, `ROW_NUMBER`, running aggregates with `ROWS BETWEEN UNBOUNDED PRECEDING`
 - **CTE chains** to replace deeply-nested subqueries
 - **Anti-join gap analysis** for the nomination data-quality finding
@@ -105,15 +110,10 @@ The best entry point is `notebooks/analytics_showcase.ipynb` — GitHub renders 
 
 ---
 
-## Key findings surfaced by the analytics
+## Nomination reconciliation
 
-- **636 races happened without a matching nomination** — strong signal that nomination capture is incomplete operationally.
-- **Most swimmers set their personal-best freestyle time in Week 4**, suggesting training peaked correctly across the season.
-- **Coach William Anthony's 14M division had a 0% DNF/DSQ rate** across 124 races — the strongest discipline metric of any coach.
-- **15 swimmers raced without ever submitting a nomination**, while 13 nominations went unraced — both flagged for follow-up by club admin.
-
----
+Of 149 recorded swimmer and meet-event nominations, 136 matched a lane assignment and 13 had no assignment. A further 636 assigned pairs had no matching nomination. Late entries and gaps in record keeping are possible explanations. The records alone cannot establish the cause.
 
 ## Tech stack
 
-SQLite · Python 3 (`openpyxl`, `pandas`) · Jupyter · Power BI · ODBC
+SQLite · Python · Jupyter · Power Query · DAX · Power BI Desktop

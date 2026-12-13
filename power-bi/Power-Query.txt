@@ -1,0 +1,81 @@
+Create a required Text parameter named DataFolder containing the absolute path
+to the extracted tables directory (for example C:\SwimClub\tables).
+
+Create a Blank Query named LoadCsv. Paste this into Advanced Editor:
+
+(fileName as text, columnTypes as list) as table =>
+let
+    Folder = Text.TrimEnd(DataFolder, {"\", "/"}),
+    Source = Csv.Document(File.Contents(Folder & "\" & fileName),
+        [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue,
+        Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(EmptyToNull, columnTypes, "en-AU")
+in
+    Typed
+
+Create one Blank Query for each of the six names below. Paste the expression
+under its name into Advanced Editor, then rename the query to that exact name.
+
+DimMeet
+LoadCsv("DimMeet.csv", {
+    {"meet_id", type text},
+    {"meet_date", type date},
+    {"competition_week", Int64.Type}
+})
+
+DimEvent
+LoadCsv("DimEvent.csv", {
+    {"event_id", type text},
+    {"event_name", type text},
+    {"stroke", type text},
+    {"distance_m", Int64.Type}
+})
+
+DimDivision
+LoadCsv("DimDivision.csv", {
+    {"division_id", type text},
+    {"division_label", type text},
+    {"age_group", Int64.Type},
+    {"gender", type text},
+    {"coach_id", type text},
+    {"coach_name", type text}
+})
+
+DimSwimmer
+LoadCsv("DimSwimmer.csv", {
+    {"swimmer_id", type text},
+    {"swimmer_name", type text},
+    {"swimmer_label", type text},
+    {"age", Int64.Type},
+    {"gender", type text}
+})
+
+FactLane
+LoadCsv("FactLane.csv", {
+    {"lane_slot_id", type text},
+    {"race_id", type text},
+    {"meet_event_id", type text},
+    {"meet_id", type text},
+    {"event_id", type text},
+    {"division_id", type text},
+    {"swimmer_id", type text},
+    {"lane_number", Int64.Type},
+    {"lane_status", type text},
+    {"result", type text},
+    {"points", Int64.Type},
+    {"time_seconds", type number},
+    {"is_finished", Int64.Type}
+})
+
+FactNominationAudit
+LoadCsv("FactNominationAudit.csv", {
+    {"meet_event_id", type text},
+    {"swimmer_id", type text},
+    {"meet_id", type text},
+    {"event_id", type text},
+    {"division_id", type text},
+    {"audit_status", type text}
+})
+
